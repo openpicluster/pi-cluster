@@ -1,0 +1,3 @@
+secrets.env
+out/
+__pycache__/
