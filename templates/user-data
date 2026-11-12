@@ -32,6 +32,8 @@ user:
   shell: /bin/bash
   lock_passwd: false
   passwd: "{{PASSWORD_HASH}}"
+  ssh_authorized_keys:
+    - "{{SSH_PUBLIC_KEY}}"
   sudo: null
 
 write_files:
@@ -39,6 +41,20 @@ write_files:
     append: true
     content: |
       {{ CLUSTER_HOSTS }}
+
+  - path: /home/pi/.ssh/id_ed25519
+    owner: pi:pi
+    defer: true
+    permissions: "0600"
+    content: |
+      {{SSH_PRIVATE_KEY}}
+
+  - path: /home/pi/.ssh/id_ed25519.pub
+    owner: pi:pi
+    defer: true
+    permissions: "0644"
+    content: | 
+      {{SSH_PUBLIC_KEY}}
 
   - path: /home/pi/.bashrc
     owner: pi:pi
