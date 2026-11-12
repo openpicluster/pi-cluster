@@ -2,7 +2,7 @@
 
 hostname: "{{NODE_NAME}}"
 manage_etc_hosts: true
-manage_resolv_conf: false
+manage_resolv_conf: false 
 timezone: "Europe/Berlin"
 
 keyboard:
@@ -35,6 +35,11 @@ user:
   sudo: null
 
 write_files:
+  - path: /etc/hosts
+    append: true
+    content: |
+      {{ CLUSTER_HOSTS }}
+
   - path: /home/pi/.bashrc
     owner: pi:pi
     append: true
