@@ -2,7 +2,7 @@
 
 hostname: "{{NODE_NAME}}"
 manage_etc_hosts: true
-manage_resolv_conf: false 
+manage_resolv_conf: false
 timezone: "Europe/Berlin"
 
 keyboard:
