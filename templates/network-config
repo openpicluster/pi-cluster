@@ -1,0 +1,19 @@
+network:
+  version: 2
+  renderer: NetworkManager
+
+  ethernets:
+    eth0:
+      dhcp4: false 
+      dhcp6: false 
+      addresses:
+        - "{{ETHERNET_ADDRESS}}"
+
+  wifis:
+    wlan0:
+      dhcp4: true
+      regulatory-domain: "DE"
+      access-points:
+        "{{WIFI_SSID}}":
+          password: "{{WIFI_PASSWORD}}"
+      optional: false
