@@ -54,9 +54,11 @@ def main():
     credentials["SSH_PUBLIC_KEY"] = key_path.with_suffix(".pub").read_text().strip()
 
     nodes = json.loads((root / "cluster-config.json").read_text())
-    credentials["CLUSTER_HOSTS"] = "\n".join(
-        f"{n['ethernet_address'].split('/')[0]}  {n['hostname']}" for n in nodes
-    )
+    shared = {
+        "CLUSTER_HOSTS": "\n".join(
+            f"{n['ethernet_address'].split('/')[0]} {n['hostname']}" for n in nodes
+        ),
+    }
 
     outputs = {}
     for node in nodes:
@@ -65,7 +67,7 @@ def main():
             raise ValueError(f"Invalid node name: {name!r}")
         if name in outputs:
             raise ValueError(f"Duplicate node name: {name}")
-        values = {**credentials, **{key.upper(): value for key, value in node.items()}}
+        values = {**credentials, **shared, **{key.upper(): value for key, value in node.items()}}
         values["NODE_NAME"] = name
 
         def replace(match):
