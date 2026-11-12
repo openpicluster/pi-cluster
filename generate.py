@@ -54,8 +54,13 @@ def main():
     credentials["SSH_PUBLIC_KEY"] = key_path.with_suffix(".pub").read_text().strip()
     credentials["RPIMONITOR_DAEMON_CONF"] = (root / "monitoring" / "daemon.conf").read_text()
 
+    nodes = json.loads((root / "cluster-config.json").read_text())
+    credentials["CLUSTER_HOSTS"] = "\n".join(
+        f"{n['ethernet_address'].split('/')[0]}  {n['hostname']}" for n in nodes
+    )
+
     outputs = {}
-    for node in json.loads((root / "cluster-config.json").read_text()):
+    for node in nodes:
         name = node["hostname"]
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
             raise ValueError(f"Invalid node name: {name!r}")
