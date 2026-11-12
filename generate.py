@@ -52,7 +52,6 @@ def main():
 
     credentials["SSH_PRIVATE_KEY"] = key_path.read_text()
     credentials["SSH_PUBLIC_KEY"] = key_path.with_suffix(".pub").read_text().strip()
-    credentials["RPIMONITOR_DAEMON_CONF"] = (root / "monitoring" / "daemon.conf").read_text()
 
     nodes = json.loads((root / "cluster-config.json").read_text())
     credentials["CLUSTER_HOSTS"] = "\n".join(
