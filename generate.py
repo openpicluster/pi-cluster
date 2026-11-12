@@ -58,6 +58,19 @@ def main():
         }
 
     os.umask(0o077)
+    key_path = root / "out" / "id_ed25519"
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    if not key_path.exists() and not key_path.with_suffix(".pub").exists():
+        print(f"No ssh keys present. Create new key: {key_path}")
+        subprocess.run(
+            ["ssh-keygen", "-t", "ed25519", "-N", "", "-C", "raspberry-pi-cluster",
+             "-f", str(key_path)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    else:
+        print(f"Reuse existing ssh key: {key_path}")
+
     for name, files in outputs.items():
         folder = root / "out" / name
         folder.mkdir(parents=True, exist_ok=True)
@@ -67,7 +80,6 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content)
         print(f"Generated {folder}")
-
 
 if __name__ == "__main__":
     main()
