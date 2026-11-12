@@ -37,6 +37,11 @@ user:
   sudo: null
 
 write_files:
+  - path: /etc/hosts
+    append: true
+    content: |
+      {{ CLUSTER_HOSTS }}
+
   - path: /home/pi/.ssh/id_ed25519
     owner: pi:pi
     defer: true
