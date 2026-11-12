@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import textwrap
 
 
 def main():
@@ -35,28 +36,6 @@ def main():
         for path in (root / "templates").rglob("*")
         if path.is_file()
     }
-    outputs = {}
-    for node in json.loads((root / "cluster-config.json").read_text()):
-        name = node["hostname"]
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
-            raise ValueError(f"Invalid node name: {name!r}")
-        if name in outputs:
-            raise ValueError(f"Duplicate node name: {name}")
-        values = {**credentials, **{key.upper(): value for key, value in node.items()}}
-        values["NODE_NAME"] = name
-
-        def replace(match):
-            key = match.group(1).strip()
-            if key not in values:
-                raise ValueError(f"Unknown placeholder: {key}")
-            # All template placeholders sit inside YAML double-quoted strings.
-            return json.dumps(str(values[key]), ensure_ascii=False)[1:-1]
-
-        outputs[name] = {
-            path: re.sub(r"\{\{(.*?)\}\}", replace, template)
-            for path, template in templates.items()
-        }
-
     os.umask(0o077)
     key_path = root / "out" / "id_ed25519"
     key_path.parent.mkdir(parents=True, exist_ok=True)
@@ -70,6 +49,33 @@ def main():
         )
     else:
         print(f"Reuse existing ssh key: {key_path}")
+
+    credentials["SSH_PRIVATE_KEY"] = key_path.read_text()
+    credentials["SSH_PUBLIC_KEY"] = key_path.with_suffix(".pub").read_text().strip()
+
+    outputs = {}
+    for node in json.loads((root / "cluster-config.json").read_text()):
+        name = node["hostname"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
+            raise ValueError(f"Invalid node name: {name!r}")
+        if name in outputs:
+            raise ValueError(f"Duplicate node name: {name}")
+        values = {**credentials, **{key.upper(): value for key, value in node.items()}}
+        values["NODE_NAME"] = name
+
+        def replace(match):
+            key = match.group(2).strip()
+            if key not in values:
+                raise ValueError(f"Unknown placeholder: {key}")
+            if match.group(1) is not None:
+                return textwrap.indent(str(values[key]).rstrip("\n"), match.group(1))
+            # Inline placeholders sit inside YAML double-quoted strings.
+            return json.dumps(str(values[key]), ensure_ascii=False)[1:-1]
+
+        outputs[name] = {
+            path: re.sub(r"(?m)(^[ \t]+)?\{\{(.*?)\}\}", replace, template)
+            for path, template in templates.items()
+        }
 
     for name, files in outputs.items():
         folder = root / "out" / name
