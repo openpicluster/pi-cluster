@@ -50,12 +50,31 @@ def main():
     }
 
     for pi in nodes:
-        print("Process cluster node: "+pi.hostname)
         values = {**secrets,
                   **shared,
                   "HOSTNAME": pi.hostname,
                   "ETHERNET_ADDRESS": pi.ethernet_address,
                   }
+        for template in templates:
+            result = render(template, values)
+            write_file(OUT_PATH / pi.hostname /
+                       template.filename, result)
+
+        print(f"Generated configuration {OUT_PATH / pi.hostname}")
+
+
+def render(template: Template, values: dict) -> str:
+    content = template.content
+    for key, value in values.items():
+        content = content.replace("{{" + key + "}}", value)
+    return content
+
+
+def write_file(path: Path, content: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as file:
+        os.fchmod(file.fileno(), 0o600)
+        file.write(content)
 
 
 def read_secrets() -> dict:
