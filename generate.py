@@ -4,9 +4,8 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
-import textwrap
+import yaml
 
 ROOT_PATH = Path(__file__).resolve().parent
 TEMPLATES_PATH = ROOT_PATH / "templates"
@@ -50,6 +49,9 @@ def main():
                   }
         for template in templates:
             result = render(template, values)
+            if not is_valid_yaml(result):
+                raise ValueError(f"Invalid YAML in {
+                                 template.filename} for {hostname}")
             write_file(OUT_PATH / hostname /
                        template.filename, result)
 
@@ -65,6 +67,14 @@ def render(template: Template, values: dict) -> str:
                                 value.replace("\n", "\n" + indent))
         lines.append(line)
     return "".join(lines)
+
+
+def is_valid_yaml(content: str) -> bool:
+    try:
+        yaml.safe_load(content)
+    except yaml.YAMLError:
+        return False
+    return True
 
 
 def write_file(path: Path, content: str):
