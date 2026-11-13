@@ -37,6 +37,11 @@ user:
   sudo: null
 
 write_files:
+  - path: /boot/firmware/config.txt
+    append: true
+    content: |
+      dtparam=nvme
+
   - path: /etc/hosts
     append: true
     content: |
