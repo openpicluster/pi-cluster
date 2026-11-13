@@ -15,12 +15,6 @@ SSH_FILENAME = "id_ed25519"
 
 
 @dataclass
-class PI:
-    hostname: str
-    ethernet_address: str
-
-
-@dataclass
 class Template:
     filename: str
     content: str
@@ -39,34 +33,33 @@ def main():
     ssh_key_pair = get_or_generate_ssh_key()
     secrets.update(ssh_key_pair)
 
-    nodes_json = json.loads((ROOT_PATH / "cluster-config.json").read_text())
-    nodes: list[PI] = [PI(**node) for node in nodes_json]
+    nodes = json.loads((ROOT_PATH / "cluster-config.json").read_text())
     assert_valid_nodes(nodes)
 
-    etc_hosts = "\n".join(f"{pi.ethernet_address.split(
-        '/')[0]} {pi.hostname}" for pi in nodes)
+    etc_hosts = "\n".join(f"{pi["ethernet_address"].split(
+        '/')[0]} {pi["hostname"]}" for pi in nodes)
     shared = {
         "CLUSTER_HOSTS": etc_hosts
     }
 
     for pi in nodes:
+        hostname = pi["hostname"]
         values = {**secrets,
                   **shared,
-                  "HOSTNAME": pi.hostname,
-                  "ETHERNET_ADDRESS": pi.ethernet_address,
+                  **pi,
                   }
         for template in templates:
             result = render(template, values)
-            write_file(OUT_PATH / pi.hostname /
+            write_file(OUT_PATH / hostname /
                        template.filename, result)
 
-        print(f"Generated configuration {OUT_PATH / pi.hostname}")
+        print(f"Generated configuration {OUT_PATH / hostname}")
 
 
 def render(template: Template, values: dict) -> str:
     content = template.content
     for key, value in values.items():
-        content = content.replace("{{" + key + "}}", value)
+        content = content.replace("{{" + key.upper() + "}}", value)
     return content
 
 
@@ -124,14 +117,15 @@ def get_or_generate_ssh_key() -> dict:
     return key_pair
 
 
-def assert_valid_nodes(nodes: list[PI]):
-    hostnames = []
+def assert_valid_nodes(nodes):
+    known = []
     for pi in nodes:
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", pi.hostname):
-            raise ValueError(f"Invalid node name: {pi.hostname!r}")
-        if pi.hostname in hostnames:
-            raise ValueError(f"Duplicate node name: {pi.hostname}")
-        hostnames.append(pi.hostname)
+        hostname = pi["hostname"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", hostname):
+            raise ValueError(f"Invalid node name: {hostname!r}")
+        if hostname in known:
+            raise ValueError(f"Duplicate node name: {hostname}")
+        known.append(hostname)
 
 
 if __name__ == "__main__":
