@@ -47,6 +47,11 @@ write_files:
     content: |
       {{ CLUSTER_HOSTS }}
 
+  - path: /etc/containers/registries.conf.d/010-dockerhub.conf
+    permissions: "0644"
+    content: |
+      unqualified-search-registries = ["docker.io"]
+
   - path: /home/pi/.ssh/id_ed25519
     owner: pi:pi
     defer: true
