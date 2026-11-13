@@ -4,8 +4,8 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
-import subprocess
 import yaml
+import subprocess
 
 ROOT_PATH = Path(__file__).resolve().parent
 TEMPLATES_PATH = ROOT_PATH / "templates"
@@ -47,6 +47,9 @@ def main():
                   **shared,
                   **pi,
                   }
+
+        warn_mismatch(templates, values)
+
         for template in templates:
             result = render(template, values)
             if not is_valid_yaml(result):
@@ -56,6 +59,20 @@ def main():
                        template.filename, result)
 
         print(f"Generated configuration {OUT_PATH / hostname}")
+
+
+def warn_mismatch(templates: list[Template], values: dict):
+    value_keys = [key.upper() for key in values]
+    template_placeholders = [
+        placeholder
+        for template in templates
+        for placeholder in re.findall(r"{{([^{}]*)}}", template.content)
+    ]
+    for key in sorted(set(value_keys) - set(template_placeholders)):
+        print(f"Warning: no template placeholder for {key}")
+    for placeholder in sorted(set(template_placeholders) - set(value_keys)):
+        print(
+            f"Warning: no value for template placeholder {{{{{placeholder}}}}}")
 
 
 def render(template: Template, values: dict) -> str:
@@ -106,6 +123,7 @@ def read_secrets() -> dict:
         capture_output=True,
         check=True,
     ).stdout.strip()
+    del secrets["USER_PASSWORD"]
     return secrets
 
 
