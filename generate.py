@@ -57,10 +57,14 @@ def main():
 
 
 def render(template: Template, values: dict) -> str:
-    content = template.content
-    for key, value in values.items():
-        content = content.replace("{{" + key.upper() + "}}", value)
-    return content
+    lines = []
+    for line in template.content.splitlines(keepends=True):
+        indent = line[:len(line) - len(line.lstrip(" "))]
+        for key, value in values.items():
+            line = line.replace("{{" + key.upper() + "}}",
+                                value.replace("\n", "\n" + indent))
+        lines.append(line)
+    return "".join(lines)
 
 
 def write_file(path: Path, content: str):
