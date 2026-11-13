@@ -1,1 +1,1 @@
-instance-id: "{{NODE_NAME}}"
+instance-id: "{{HOSTNAME}}"
