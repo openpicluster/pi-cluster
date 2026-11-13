@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
+import shutil
 import yaml
 import subprocess
 
@@ -21,6 +22,7 @@ class Template:
 
 def main():
     OUT_PATH.mkdir(parents=True, exist_ok=True)
+    cleanup()
 
     secrets = read_secrets()
     templates: list[Template] = [
@@ -128,10 +130,11 @@ def read_secrets() -> dict:
 
 
 def get_or_generate_ssh_key() -> dict:
-    file_path = OUT_PATH / SSH_FILENAME
+    file_path = ROOT_PATH / "ssh" / SSH_FILENAME
     missing = not file_path.exists() and not file_path.with_suffix(".pub").exists()
     if missing:
         print(f"No ssh keys present. Generated new key: {file_path}")
+        file_path.parent.mkdir(parents=True, exist_ok=True)
         os.umask(0o077)
         subprocess.run(
             ["ssh-keygen", "-t", "ed25519", "-N", "", "-C", "raspberry-pi-cluster",
@@ -158,6 +161,18 @@ def assert_valid_nodes(nodes):
         if hostname in known:
             raise ValueError(f"Duplicate node name: {hostname}")
         known.append(hostname)
+
+
+def cleanup():
+    if OUT_PATH.is_symlink():
+        raise ValueError(f"Refusing to clean a symlink: {OUT_PATH}")
+    if not OUT_PATH.exists():
+        return
+    for path in OUT_PATH.iterdir():
+        if path.is_symlink() or not path.is_dir():
+            path.unlink()
+        else:
+            shutil.rmtree(path)
 
 
 if __name__ == "__main__":
