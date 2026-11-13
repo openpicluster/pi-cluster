@@ -1,7 +1,7 @@
 #cloud-config
 
 hostname: "{{NODE_NAME}}"
-manage_etc_hosts: true
+manage_etc_hosts: localhost
 manage_resolv_conf: false
 timezone: "Europe/Berlin"
 
