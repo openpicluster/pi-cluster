@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 import json
-from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
 import shutil
-import yaml
 import subprocess
+
+import yaml
 
 ROOT_PATH = Path(__file__).resolve().parent
 TEMPLATES_PATH = ROOT_PATH / "templates"
@@ -14,91 +14,79 @@ OUT_PATH = ROOT_PATH / "out"
 SSH_FILENAME = "id_ed25519"
 
 
-@dataclass
-class Template:
-    filename: str
-    content: str
-
-
 def main():
     OUT_PATH.mkdir(parents=True, exist_ok=True)
     cleanup()
 
     secrets = read_secrets()
-    templates: list[Template] = [
-        Template(filename=file.name, content=file.read_text(encoding="utf-8"))
+    templates = {
+        file.name: file.read_text(encoding="utf-8")
         for file in TEMPLATES_PATH.iterdir()
         if file.is_file()
-    ]
+    }
 
-    ssh_key_pair = get_or_generate_ssh_key()
-    secrets.update(ssh_key_pair)
+    secrets.update(get_or_generate_ssh_key())
 
     nodes = json.loads((ROOT_PATH / "cluster-config.json").read_text())
     assert_valid_nodes(nodes)
 
-    etc_hosts = "\n".join(f"{pi["ethernet_address"].split(
-        '/')[0]} {pi["hostname"]}" for pi in nodes)
     shared = {
-        "CLUSTER_HOSTS": etc_hosts
+        "CLUSTER_HOSTS": "\n".join(
+            f"{pi['ethernet_address'].split('/')[0]} {pi['hostname']}"
+            for pi in nodes
+        )
     }
 
     for pi in nodes:
         hostname = pi["hostname"]
-        values = {**secrets,
-                  **shared,
-                  **pi,
-                  }
+        values = {**secrets, **shared, **pi}
 
         warn_mismatch(templates, values)
 
-        for template in templates:
+        for filename, template in templates.items():
             result = render(template, values)
-            if not is_valid_yaml(result):
-                raise ValueError(f"Invalid YAML in {
-                                 template.filename} for {hostname}")
-            write_file(OUT_PATH / hostname /
-                       template.filename, result)
+            try:
+                yaml.safe_load(result)
+            except yaml.YAMLError as error:
+                raise ValueError(f"Invalid YAML in {filename} for {
+                                 hostname}") from error
+            write_file(OUT_PATH / hostname / filename, result)
 
         print(f"Generated configuration {OUT_PATH / hostname}")
 
 
-def warn_mismatch(templates: list[Template], values: dict):
-    value_keys = [key.upper() for key in values]
-    template_placeholders = [
+def warn_mismatch(templates: dict[str, str], values: dict):
+    value_keys = {key.upper() for key in values}
+    template_placeholders = {
         placeholder
-        for template in templates
-        for placeholder in re.findall(r"{{([^{}]*)}}", template.content)
-    ]
-    for key in sorted(set(value_keys) - set(template_placeholders)):
+        for template in templates.values()
+        for placeholder in re.findall(r"{{([^{}]*)}}", template)
+    }
+    for key in sorted(value_keys - template_placeholders):
         print(f"Warning: no template placeholder for {key}")
-    for placeholder in sorted(set(template_placeholders) - set(value_keys)):
+    for placeholder in sorted(template_placeholders - value_keys):
         print(
             f"Warning: no value for template placeholder {{{{{placeholder}}}}}")
 
 
-def render(template: Template, values: dict) -> str:
+def render(template: str, values: dict) -> str:
     lines = []
-    for line in template.content.splitlines(keepends=True):
+    for line in template.splitlines(keepends=True):
         indent = line[:len(line) - len(line.lstrip(" "))]
         for key, value in values.items():
-            line = line.replace("{{" + key.upper() + "}}",
-                                value.replace("\n", "\n" + indent))
+            line = line.replace(
+                "{{" + key.upper() + "}}", value.replace("\n", "\n" + indent)
+            )
         lines.append(line)
     return "".join(lines)
 
 
-def is_valid_yaml(content: str) -> bool:
-    try:
-        yaml.safe_load(content)
-    except yaml.YAMLError:
-        return False
-    return True
-
-
 def write_file(path: Path, content: str):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as file:
+    with os.fdopen(
+        os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600),
+        "w", encoding="utf-8",
+    ) as file:
         os.fchmod(file.fileno(), 0o600)
         file.write(content)
 
@@ -115,52 +103,51 @@ def read_secrets() -> dict:
             value = value[1:-1]
         secrets[key.strip()] = value
 
-    if "USER_PASSWORD" in secrets:
-        if not secrets["USER_PASSWORD"]:
-            raise ValueError("USER_PASSWORD must not be empty")
+    password = secrets.pop("USER_PASSWORD")
+    if not password:
+        raise ValueError("USER_PASSWORD must not be empty")
     secrets["PASSWORD_HASH"] = subprocess.run(
         ["openssl", "passwd", "-6", "-stdin"],
-        input=secrets["USER_PASSWORD"] + "\n",
+        input=password + "\n",
         text=True,
         capture_output=True,
         check=True,
     ).stdout.strip()
-    del secrets["USER_PASSWORD"]
     return secrets
 
 
 def get_or_generate_ssh_key() -> dict:
     file_path = ROOT_PATH / "ssh" / SSH_FILENAME
-    missing = not file_path.exists() and not file_path.with_suffix(".pub").exists()
-    if missing:
+    if not file_path.exists() and not file_path.with_suffix(".pub").exists():
         print(f"No ssh keys present. Generated new key: {file_path}")
         file_path.parent.mkdir(parents=True, exist_ok=True)
         os.umask(0o077)
         subprocess.run(
-            ["ssh-keygen", "-t", "ed25519", "-N", "", "-C", "raspberry-pi-cluster",
-                "-f", str(file_path)],
+            [
+                "ssh-keygen", "-t", "ed25519", "-N", "",
+                "-C", "raspberry-pi-cluster", "-f", str(file_path),
+            ],
             check=True,
             stdout=subprocess.DEVNULL,
         )
     else:
         print(f"Use existing ssh key: {file_path}")
 
-    key_pair = {}
-    key_pair["SSH_PRIVATE_KEY"] = file_path.read_text()
-    key_pair["SSH_PUBLIC_KEY"] = file_path.with_suffix(
-        ".pub").read_text().strip()
-    return key_pair
+    return {
+        "SSH_PRIVATE_KEY": file_path.read_text(),
+        "SSH_PUBLIC_KEY": file_path.with_suffix(".pub").read_text().strip(),
+    }
 
 
 def assert_valid_nodes(nodes):
-    known = []
+    known = set()
     for pi in nodes:
         hostname = pi["hostname"]
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", hostname):
             raise ValueError(f"Invalid node name: {hostname!r}")
         if hostname in known:
             raise ValueError(f"Duplicate node name: {hostname}")
-        known.append(hostname)
+        known.add(hostname)
 
 
 def cleanup():
