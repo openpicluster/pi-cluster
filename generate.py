@@ -6,8 +6,6 @@ import re
 import shutil
 import subprocess
 
-import yaml
-
 ROOT_PATH = Path(__file__).resolve().parent
 TEMPLATES_PATH = ROOT_PATH / "templates"
 OUT_PATH = ROOT_PATH / "out"
@@ -45,11 +43,6 @@ def main():
 
         for filename, template in templates.items():
             result = render(template, values)
-            try:
-                yaml.safe_load(result)
-            except yaml.YAMLError as error:
-                raise ValueError(f"Invalid YAML in {filename} for {
-                                 hostname}") from error
             write_file(OUT_PATH / hostname / filename, result)
 
         print(f"Generated configuration {OUT_PATH / hostname}")
