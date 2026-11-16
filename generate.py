@@ -193,8 +193,7 @@ def write_ssh_config(nodes):
         ))
     path = ROOT_PATH / "ssh" / "config"
     write_file(path, "\n\n".join(entries) + "\n")
-    print(f"\nSSH config saved to {
-          path}. Copy its contents into ~/.ssh/config to connect to your Pis.")
+    print(f"\nSSH config saved to {path}. Copy its contents into ~/.ssh/config to connect to your Pis.")
 
 
 if __name__ == "__main__":
