@@ -42,6 +42,22 @@ write_files:
     content: |
       dtparam=nvme
 
+  - path: /home/pi/container_srv/glances/compose.yaml
+    owner: pi:pi
+    defer: true
+    content: |
+      services:
+        monitoring:
+          image: docker.io/nicolargo/glances:latest
+          pid: host
+          network_mode: host
+          restart: always
+          volumes:
+            - /var/run/user/1000/podman/podman.sock:/run/user/1000/podman/podman.sock:ro
+            - /etc/os-release:/etc/os-release:ro
+          environment:
+            GLANCES_OPT: "-w"
+
   - path: /etc/hosts
     append: true
     content: |
@@ -82,6 +98,9 @@ ssh_pwauth: false
 
 runcmd:
   - [ systemctl, enable, --now, ssh ]
+  - [ loginctl, enable-linger, pi ]
+  - [ systemctl, --user, --machine=pi@, enable, --now, podman.socket, podman-restart.service ]
+  - [ runuser, -u, pi, --, podman, compose, -f, /home/pi/container_srv/glances/compose.yaml, up, -d ]
 
 power_state:
   mode: reboot
