@@ -49,6 +49,7 @@ def main():
 
         print(f"Generated configuration {OUT_PATH / hostname}")
     print_network_info(nodes)
+    write_ssh_config(nodes)
 
 
 def warn_mismatch(templates: dict[str, str], values: dict):
@@ -179,16 +180,21 @@ def print_network_info(nodes):
     ))
     print("Check that the recommended IP address is unused before applying it.")
 
-    print("\nFor an easy access of the PIs via ssh copy the following into ~/.ssh/config:")
+
+def write_ssh_config(nodes):
+    entries = []
     for node in nodes:
-        print(f"\nHost {node['hostname']}")
-        print(indent(
+        entries.append(f"Host {node['hostname']}\n" + indent(
             f"HostName {IPv4Interface(node['ethernet_address']).ip}\n"
             "User pi\n"
             f'IdentityFile "{ROOT_PATH / "ssh" / SSH_FILENAME}"\n'
             "IdentitiesOnly yes",
             "    ",
         ))
+    path = ROOT_PATH / "ssh" / "config"
+    write_file(path, "\n\n".join(entries) + "\n")
+    print(f"\nSSH config saved to {
+          path}. Copy its contents into ~/.ssh/config to connect to your Pis.")
 
 
 if __name__ == "__main__":
