@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
+from ipaddress import IPv4Interface
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+from textwrap import indent
 
 ROOT_PATH = Path(__file__).resolve().parent
 TEMPLATES_PATH = ROOT_PATH / "templates"
@@ -46,6 +48,8 @@ def main():
             write_file(OUT_PATH / hostname / filename, result)
 
         print(f"Generated configuration {OUT_PATH / hostname}")
+    print_network_info(nodes)
+    write_ssh_config(nodes)
 
 
 def warn_mismatch(templates: dict[str, str], values: dict):
@@ -153,6 +157,44 @@ def cleanup():
             path.unlink()
         else:
             shutil.rmtree(path)
+
+
+def print_network_info(nodes):
+    first_ip_addr = nodes[0]["ethernet_address"]
+    target = IPv4Interface(first_ip_addr)
+    if target.network.prefixlen == 32:
+        raise ValueError(f"No other usable host address in {target.network}")
+    host = target.network.broadcast_address
+    if target.network.prefixlen < 31:
+        host -= 1
+    if host == target.ip:
+        host -= 1
+
+    print("\nHost network settings to connect to the PI cluster:")
+    print(indent(
+        "Configure IPv4: Manually\n"
+        f"IP Address:     {host}\n"
+        f"Subnet Mask:    {target.netmask}\n"
+        "Router:         Leave blank",
+        "    ",
+    ))
+    print("Check that the recommended IP address is unused before applying it.")
+
+
+def write_ssh_config(nodes):
+    entries = []
+    for node in nodes:
+        entries.append(f"Host {node['hostname']}\n" + indent(
+            f"HostName {IPv4Interface(node['ethernet_address']).ip}\n"
+            "User pi\n"
+            f'IdentityFile "{ROOT_PATH / "ssh" / SSH_FILENAME}"\n'
+            "IdentitiesOnly yes",
+            "    ",
+        ))
+    path = ROOT_PATH / "ssh" / "config"
+    write_file(path, "\n\n".join(entries) + "\n")
+    print(f"\nSSH config saved to {
+          path}. Copy its contents into ~/.ssh/config to connect to your Pis.")
 
 
 if __name__ == "__main__":
