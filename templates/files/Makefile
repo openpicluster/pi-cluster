@@ -13,8 +13,8 @@ install: ## Install all dependencies
 .PHONY: setup-services
 setup-services: ## Enable podman services and start glances
 	sudo loginctl enable-linger pi
-	sudo systemctl --user --machine=pi@ enable --now podman.socket podman-restart.service
-	sudo runuser -u pi -- podman compose -f /home/pi/container_srv/glances/compose.yaml up --no-recreate -d || true
+	sudo systemctl enable --now podman.socket podman-restart.service
+	sudo podman compose -f /home/pi/container_srv/glances/compose.yaml up --no-recreate -d || true
 
 .PHONY: ip
 ip: ## Show network interfaces and IPs
