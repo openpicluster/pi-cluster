@@ -15,4 +15,4 @@ jobs:
       - name: Install YAML validator
         run: python3 -m pip install yamllint
       - name: Validate all templates
-        run: "yamllint -d '{yaml-files: [\"*\"], ignore: Makefile, rules: {}}' templates/"
+        run: "yamllint -d '{yaml-files: [\"*.yaml\",\"*.yml\",\"meta-data\", \"network-config\", \"user-data\"]}' templates/"
