@@ -21,11 +21,6 @@ package_upgrade: true
 
 packages:
   - avahi-daemon
-  - podman
-  - podman-compose
-  - neovim
-  - curl
-  - git
 
 user:
   name: pi
@@ -47,6 +42,12 @@ write_files:
     defer: true
     content: |
       {{files/glances-compose.yaml}}
+
+  - path: /home/pi/Makefile
+    owner: pi:pi
+    defer: true
+    content: |
+      {{files/Makefile}}
 
   - path: /etc/hosts
     append: true
@@ -88,9 +89,6 @@ ssh_pwauth: false
 
 runcmd:
   - [ systemctl, enable, --now, ssh ]
-  - [ loginctl, enable-linger, pi ]
-  - [ systemctl, --user, --machine=pi@, enable, --now, podman.socket, podman-restart.service ]
-  - [ runuser, -u, pi, --, podman, compose, -f, /home/pi/container_srv/glances/compose.yaml, up, -d ]
 
 power_state:
   mode: reboot
