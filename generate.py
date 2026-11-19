@@ -10,6 +10,7 @@ from textwrap import indent
 
 ROOT_PATH = Path(__file__).resolve().parent
 TEMPLATES_PATH = ROOT_PATH / "templates"
+FILES_PATH = TEMPLATES_PATH / "files"
 OUT_PATH = ROOT_PATH / "out"
 SSH_FILENAME = "id_ed25519"
 
@@ -58,6 +59,7 @@ def warn_mismatch(templates: dict[str, str], values: dict):
         placeholder
         for template in templates.values()
         for placeholder in re.findall(r"{{([^{}]*)}}", template)
+        if not placeholder.startswith("files/")
     }
     for key in sorted(value_keys - template_placeholders):
         print(f"Warning: no template placeholder for {key}")
@@ -67,13 +69,26 @@ def warn_mismatch(templates: dict[str, str], values: dict):
 
 
 def render(template: str, values: dict) -> str:
+    values = {key.upper(): value for key, value in values.items()}
     lines = []
     for line in template.splitlines(keepends=True):
         indent = line[:len(line) - len(line.lstrip(" "))]
-        for key, value in values.items():
-            line = line.replace(
-                "{{" + key.upper() + "}}", value.replace("\n", "\n" + indent)
-            )
+
+        def replace(match):
+            key = match[1]
+            if key.startswith("files/"):
+                filename = key.removeprefix("files/")
+                if not filename or filename in (".", "..") or "/" in filename:
+                    raise ValueError(f"Expected a filename directly under files/: {key}")
+                path = FILES_PATH / filename
+                if path.is_symlink() or not path.is_file():
+                    raise ValueError(f"Expected a regular file: {path}")
+                value = path.read_text(encoding="utf-8")
+            else:
+                value = values.get(key, match[0])
+            return value.replace("\n", "\n" + indent)
+
+        line = re.sub(r"{{([^{}]*)}}", replace, line)
         lines.append(line)
     return "".join(lines)
 

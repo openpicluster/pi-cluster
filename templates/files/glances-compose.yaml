@@ -1,0 +1,11 @@
+services:
+  monitoring:
+    image: docker.io/nicolargo/glances:latest
+    pid: host
+    network_mode: host
+    restart: always
+    volumes:
+      - /var/run/user/1000/podman/podman.sock:/run/user/1000/podman/podman.sock:ro
+      - /etc/os-release:/etc/os-release:ro
+    environment:
+      GLANCES_OPT: "-w"
