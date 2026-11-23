@@ -70,7 +70,7 @@ write_files:
     owner: pi:pi
     defer: true
     permissions: "0644"
-    content: | 
+    content: |
       {{SSH_PUBLIC_KEY}}
 
   - path: /home/pi/.bashrc
@@ -89,6 +89,7 @@ ssh_pwauth: false
 
 runcmd:
   - [ systemctl, enable, --now, ssh ]
+  - [ systemctl, disable, --now, systemd-networkd ]
 
 power_state:
   mode: reboot

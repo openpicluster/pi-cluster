@@ -1,6 +1,6 @@
 network:
   version: 2
-  renderer: networkd
+  renderer: NetworkManager 
 
   ethernets:
     eth0:
@@ -12,6 +12,8 @@ network:
   wifis:
     wlan0:
       dhcp4: true
+      dhcp4-overrides:
+        route-metric: 50 
       regulatory-domain: "DE"
       access-points:
         "{{WIFI_SSID}}":
