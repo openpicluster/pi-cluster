@@ -16,9 +16,6 @@ apt:
       Check-Date "false";
     };
 
-package_update: true
-package_upgrade: true
-
 packages:
   - avahi-daemon
 
