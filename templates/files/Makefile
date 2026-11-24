@@ -21,11 +21,12 @@ ip: ## Show network interfaces and IPs
 	@ip -br addr
 
 .PHONY: network
-network: ## Apply netplan if there is no internet connection
+network: ## Render network-config via cloud-init and apply netplan if there is no internet connection
 	@if ping -c 1 -W 2 deb.debian.org > /dev/null 2>&1; then \
 		echo "==> Internet ok, skipping netplan apply"; \
 	else \
-		echo "==> No internet, running netplan apply"; \
+		echo "==> No internet, rendering network-config and running netplan apply"; \
+		sudo cloud-init devel net-convert -p /boot/firmware/network-config -k yaml -D debian -O netplan -d /; \
 		sudo netplan apply; \
 	fi
 
