@@ -50,3 +50,6 @@ dtoverlay=dwc2,dr_mode=host
 
 [pi5]
 dtoverlay=nospi10
+
+[all]
+dtparam=nvme
