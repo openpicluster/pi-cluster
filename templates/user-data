@@ -29,11 +29,6 @@ user:
   sudo: null
 
 write_files:
-  - path: /boot/firmware/config.txt
-    append: true
-    content: |
-      dtparam=nvme
-
   - path: /home/pi/container_srv/glances/compose.yaml
     owner: pi:pi
     defer: true
