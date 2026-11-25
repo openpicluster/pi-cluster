@@ -21,6 +21,4 @@ to assemble a single Raspberry Pi node.
 
 ## Power Supply
 
-Each Raspberry Pi node requires a suitable power supply.
-Power can be provided either via USB-C or via PoE+
-using a compatible network switch.
+Each Raspberry Pi node requires a suitable power supply. Power can be provided either via USB-C or via PoE+ using a compatible network switch.
