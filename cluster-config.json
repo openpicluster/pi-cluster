@@ -1,22 +1,22 @@
 [
     {
-      "hostname": "rpi-01",
+      "hostname": "pi1",
       "ethernet_address": "10.77.0.11/24"
     },
     {
-      "hostname": "rpi-02",
+      "hostname": "pi2",
       "ethernet_address": "10.77.0.12/24"
     },
     {
-      "hostname": "rpi-03",
+      "hostname": "pi3",
       "ethernet_address": "10.77.0.13/24"
     },
     {
-      "hostname": "rpi-04",
+      "hostname": "pi4",
       "ethernet_address": "10.77.0.14/24"
     },
     {
-      "hostname": "rpi-05",
+      "hostname": "pi5",
       "ethernet_address": "10.77.0.15/24"
     }
 ]
