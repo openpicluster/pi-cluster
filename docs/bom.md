@@ -1,7 +1,6 @@
 # Bill of Materials (BOM)
 
-This document lists the hardware components required
-to assemble a complete Raspberry Pi cluster.
+This document lists the hardware components required to assemble a complete five-node Raspberry Pi cluster.
 
 ## Hardware Components
 
