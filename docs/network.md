@@ -26,9 +26,7 @@ Since there is no DHCP server, your computer needs a static IP address in the cl
        Router:         Leave blank
    ```
 
-   The recommended address is the last usable one in the subnet, so it does not conflict with the node addresses. Make sure it is unused before applying it.
-
-   On macOS, go to System Settings → Network → select your Ethernet adapter → Details → TCP/IP. Set **Configure IPv4** to **Manually**, enter the recommended network settings, and click **OK**.
+   Configure your Ethernet adapter manually with the recommended network settings. The recommended address is the last usable one in the subnet, so it does not conflict with the node addresses. Make sure it is unused before applying it.
 
 3. Copy the contents of the generated `ssh/config` into your `~/.ssh/config`.
 
