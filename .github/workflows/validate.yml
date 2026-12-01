@@ -1,4 +1,4 @@
-name: Validate templates 
+name: Validate templates and lint md files
 
 on:
   pull_request:
@@ -16,3 +16,13 @@ jobs:
         run: python3 -m pip install yamllint
       - name: Validate all templates
         run: "yamllint -d '{yaml-files: [\"*.yaml\",\"*.yml\",\"meta-data\", \"network-config\", \"user-data\"]}' templates/"
+  lint-md:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure Markdown lint rules
+        run: |
+          printf '%s\n' '{"MD013": false}' > .markdownlint.json
+      - uses: DavidAnson/markdownlint-cli2-action@main
+        with:
+          globs: '**/*.md'
