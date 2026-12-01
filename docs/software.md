@@ -11,7 +11,7 @@ This document describes the software components used to configure, manage, and o
 
 ## Software Components
 
-Category          | Description                                      | Link                                            |
+| Category   |                   | Description                                      | Link                                            |
 |------------|-------------------|--------------------------------------------------|-------------------------------------------------|
 | cloud-init | Provisioning      | Automated initial configuration of cluster nodes | [Website](https://cloud-init.io/)               |
 | Podman     | Container Runtime | Running and managing containers                  | [Website](https://podman.io/)                   |
