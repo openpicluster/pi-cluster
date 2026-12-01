@@ -4,14 +4,14 @@ This document describes the software components used to configure, manage, and o
 
 ## Operating System
 
-| Software                     |                | Operating System | Architecture | Nodes |
-|------------------------------|----------------|------------------|--------------|-------|
-| Raspberry Pi OS Lite         | 64-bit (ARM64) | 4                |              |       |
-| Raspberry Pi OS with Desktop | 64-bit (ARM64) | 1                |              |       |
+| Software                     | Architecture   | Nodes |
+|------------------------------|----------------|-------|
+| Raspberry Pi OS Lite         | 64-bit (ARM64) | 4     |
+| Raspberry Pi OS with Desktop | 64-bit (ARM64  | 1     |
 
 ## Software Components
 
-| Category   |                   | Description                                      | Link                                            |
+| Software   | Category          | Description                                      | Link                                            |
 |------------|-------------------|--------------------------------------------------|-------------------------------------------------|
 | cloud-init | Provisioning      | Automated initial configuration of cluster nodes | [Website](https://cloud-init.io/)               |
 | Podman     | Container Runtime | Running and managing containers                  | [Website](https://podman.io/)                   |
