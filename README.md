@@ -1,5 +1,4 @@
-# pi-cluster
-Raspberry Pi Cluster
+# Open PI-Cluster
 
 Run `python3 generate.py` (requires Python 3, OpenSSL, and `ssh-keygen`).
 First copy `secrets.env.example` to `secrets.env` and replace the example values.
