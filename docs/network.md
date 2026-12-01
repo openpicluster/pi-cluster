@@ -18,7 +18,7 @@ Since there is no DHCP server, your computer needs a static IP address in the cl
 
 2. Apply the host network settings printed when running `make generate`:
 
-   ```
+   ```text
    Host network settings to connect to the Pi cluster:
        Configure IPv4: Manually
        IP Address:     10.77.0.254
