@@ -49,8 +49,8 @@ ansible_user=pi
 | `nodes`         | `rpi-02`to`rpi-05` |
 | `cluster`       | all Pis           |
 
-> The hostnames must match the `Host` entries in `ssh/config`. If the templates change
-> (hostnames, user, number of Pis), update `hosts.ini` accordingly.
+> The hostnames must match the `Host` entries in `ssh/config`.
+> If the generated configuration changes, update `hosts.ini` accordingly.
 
 ### `ansible.cfg`
 
