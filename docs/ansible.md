@@ -43,11 +43,11 @@ nodes
 ansible_user=pi
 ```
 
-| Group           | Hosts             |
-| --------------- | ----------------- |
-| `control_plane` | `rpi-01`          |
+| Group           | Hosts              |
+| --------------- | ------------------ |
+| `control_plane` | `rpi-01`           |
 | `nodes`         | `rpi-02`to`rpi-05` |
-| `cluster`       | all Pis           |
+| `cluster`       | all Pis            |
 
 > The hostnames must match the `Host` entries in `ssh/config`.
 > If the generated configuration changes, update `hosts.ini` accordingly.
@@ -73,7 +73,7 @@ Run all Ansible commands from the root directory of the repository.
    ansible-inventory --graph
    ```
 
-   ```
+   ```text
    @all:
      |--@ungrouped:
      |--@cluster:
@@ -93,7 +93,7 @@ Run all Ansible commands from the root directory of the repository.
 
    Every node should answer with `SUCCESS` and `"ping": "pong"`:
 
-   ```
+   ```text
    rpi-01 | SUCCESS => {
        "changed": false,
        "ping": "pong"
