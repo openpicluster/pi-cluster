@@ -7,7 +7,7 @@ This document describes the software components used to configure, manage, and o
 | Software                     | Architecture   | Nodes |
 |------------------------------|----------------|-------|
 | Raspberry Pi OS Lite         | 64-bit (ARM64) | 4     |
-| Raspberry Pi OS with Desktop | 64-bit (ARM64  | 1     |
+| Raspberry Pi OS with Desktop | 64-bit (ARM64)  | 1     |
 
 ## Software Components
 
