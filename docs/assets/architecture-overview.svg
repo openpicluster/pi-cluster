@@ -64,11 +64,11 @@
   <use href="#pi" x="600" y="540"/>
   <use href="#pi" x="780" y="540"/>
   <g font-size="20" font-weight="bold" fill="#333" text-anchor="middle">
-    <text x="130" y="685">rpi-01</text>
-    <text x="310" y="685">rpi-02</text>
-    <text x="490" y="685">rpi-03</text>
-    <text x="670" y="685">rpi-04</text>
-    <text x="850" y="685">rpi-05</text>
+    <text x="130" y="685">pi1</text>
+    <text x="310" y="685">pi2</text>
+    <text x="490" y="685">pi3</text>
+    <text x="670" y="685">pi4</text>
+    <text x="850" y="685">pi5</text>
   </g>
 
   <!-- Legend -->
