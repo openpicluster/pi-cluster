@@ -7,3 +7,4 @@ This document describes how to physically assemble the OpenPi Cluster, a five-no
 ## Raspberry Pi Assembly
 
 ![Step 1 – Mount the Active Cooler](assets/pi-assembly-cooler.svg)
+![Step 2 – Mount the PoE+ NVMe SSD Shield](assets/pi-assembly-shield.svg)
