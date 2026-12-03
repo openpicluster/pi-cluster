@@ -6,9 +6,9 @@ This document describes the cluster network and how to connect to the nodes from
 
 All nodes are connected via Ethernet to a central PoE switch, which provides both networking and power. Every node has a static IP address in the `10.77.0.0/24` subnet. The switch has no uplink, so the cluster network is isolated and works without a router. Internet access is provided via Wi-Fi.
 
-The `/etc/hosts` file on every node lists the other nodes, so they can reach each other by hostname (e.g. `ping rpi-02`).
+The `/etc/hosts` file on every node lists the other nodes, so they can reach each other by hostname (e.g. `ping pi2`).
 
-The same SSH key pair (private and public key) is installed on every node, so the nodes can connect to each other via SSH without a password (e.g. `ssh rpi-02`).
+The same SSH key pair (private and public key) is installed on every node, so the nodes can connect to each other via SSH without a password (e.g. `ssh pi2`).
 
 ## Connecting from Your Computer
 
@@ -33,5 +33,5 @@ Since there is no DHCP server, your computer needs a static IP address in the cl
 4. Connect to a node:
 
    ```bash
-   ssh rpi-01
+   ssh pi1
    ```

@@ -20,7 +20,7 @@ This document describes how to manage the OpenPi Cluster with Ansible, running c
 
 2. **SSH access to the nodes.** You must already be able to connect to the Pis via SSH,
    with the contents of the generated `ssh/config` (from `make generate`) in your `~/.ssh/config`.
-   Ansible uses the same hostnames, so `ssh rpi-01` must work before you continue.
+   Ansible uses the same hostnames, so `ssh pi1` must work before you continue.
 
 ## Configuration
 
@@ -30,10 +30,10 @@ Create the following two files in the root directory of the repository.
 
 ```ini
 [control_plane]
-rpi-01
+pi1
 
 [nodes]
-rpi-[02:05]
+pi[2:5]
 
 [cluster:children]
 control_plane
@@ -43,11 +43,11 @@ nodes
 ansible_user=pi
 ```
 
-| Group           | Hosts              |
-| --------------- | ------------------ |
-| `control_plane` | `rpi-01`           |
-| `nodes`         | `rpi-02`to`rpi-05` |
-| `cluster`       | all Pis            |
+| Group           | Hosts          |
+| --------------- | -------------- |
+| `control_plane` | `pi1`          |
+| `nodes`         | `pi2` to `pi5` |
+| `cluster`       | all Pis        |
 
 > The hostnames must match the `Host` entries in `ssh/config`.
 > If the generated configuration changes, update `hosts.ini` accordingly.
@@ -78,11 +78,11 @@ Run all Ansible commands from the root directory of the repository.
      |--@ungrouped:
      |--@cluster:
      |  |--@control_plane:
-     |  |  |--rpi-01
+     |  |  |--pi1
      |  |--@nodes:
-     |  |  |--rpi-02
-     |  |  |  ...
-     |  |  |--rpi-05
+     |  |  |--pi2
+     |  |  ...
+     |  |  |--pi5
    ```
 
 2. Ping all Pis to check that Ansible can connect to them:
@@ -94,7 +94,7 @@ Run all Ansible commands from the root directory of the repository.
    Every node should answer with `SUCCESS` and `"ping": "pong"`:
 
    ```text
-   rpi-01 | SUCCESS => {
+   pi1 | SUCCESS => {
        "changed": false,
        "ping": "pong"
    }
