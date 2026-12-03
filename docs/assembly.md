@@ -4,6 +4,6 @@ This document describes how to physically assemble the OpenPi Cluster, a five-no
 
 ![OpenPi Cluster – Component Overview](assets/openpicluster-overview.svg)
 
-## Step 1 – Mount the Active Cooler
+## Raspberry Pi Assembly
 
 ![Step 1 – Mount the Active Cooler](assets/pi-assembly-cooler.svg)
