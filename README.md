@@ -248,13 +248,6 @@ make install
 make setup-services
 ```
 
-| Command               | What it does                                                            |
-| --------------------- | ----------------------------------------------------------------------- |
-| `make ip`             | Shows the node's network interfaces and IP addresses                    |
-| `make network`        | Checks the internet connection and applies the network config if needed |
-| `make install`        | Installs all dependencies (Podman, podman-compose, Neovim, curl, git)   |
-| `make setup-services` | Enables rootless Podman services and starts Glances                     |
-
 > [!TIP]
 > Run `make` without arguments to list all available commands.
 
