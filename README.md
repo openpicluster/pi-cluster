@@ -198,8 +198,24 @@ On first boot, cloud-init sets up each node. This can take a few minutes.
 Wait until cloud-init reports that its final stage has finished:
 
 ```text
-Cloud-init v. ... finished at ...
+Completed socket interaction for boot stage final
 ```
+
+> [!TIP]
+> If this takes too long for you, you can check the status of cloud-init yourself.
+> Connect to the node via SSH and run:
+>
+> ```bash
+> cloud-init status --long
+> ```
+>
+> As long as the setup is still running, it shows `status: running`. When it is
+> done, it shows `status: done`. To wait until it has finished, run
+> `cloud-init status --wait` instead. To follow the progress live, run:
+>
+> ```bash
+> sudo tail -f /var/log/cloud-init-output.log
+> ```
 
 > [!NOTE]
 > Don't unplug the nodes during the first boot. If cloud-init is interrupted,
