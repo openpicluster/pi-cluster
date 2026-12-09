@@ -133,6 +133,7 @@ Run the following command from the root of the repository:
 ```bash
 python3 generate.py
 ```
+
 This will:
 
 - render the files in `templates/` into `out/<hostname>/` for each node in
@@ -190,7 +191,7 @@ Make sure each SSD gets the files for the right node:
 ### 8. Boot the nodes
 
 1. Insert each SSD into the node it was prepared for (e.g. the `pi1` SSD into the first node).
-2. Connect each node to the PoE+ switch with an Ethernet cable. 
+2. Connect each node to the PoE+ switch with an Ethernet cable.
 3. Connect your computer to the switch as well.
 
 On first boot, cloud-init sets up each node. This can take a few minutes.
@@ -221,11 +222,11 @@ make install
 make setup-services
 ```
 
-| Command               | What it does                                                                 |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `make network`        | Checks the internet connection and applies the network config if needed     |
-| `make install`        | Installs all dependencies (Podman, podman-compose, Neovim, curl, git)        |
-| `make setup-services` | Enables rootless Podman services and starts Glances                          |
+| Command               | What it does                                                            |
+| --------------------- | ----------------------------------------------------------------------- |
+| `make network`        | Checks the internet connection and applies the network config if needed |
+| `make install`        | Installs all dependencies (Podman, podman-compose, Neovim, curl, git)   |
+| `make setup-services` | Enables rootless Podman services and starts Glances                     |
 
 > [!TIP]
 > Run `make` without arguments to list all available commands, or `make ip`
