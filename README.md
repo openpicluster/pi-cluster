@@ -226,23 +226,30 @@ ssh pi1
 ```
 
 A `Makefile` is already in the home directory of each node. Run the following
-commands there:
+commands there.
+
+First, make sure the node is connected to the internet via Wi-Fi:
 
 ```bash
-make network
+make ip
+```
+
+If there is no Wi-Fi connection, run `make network` and wait a few minutes.
+If the node is still not connected after 2 minutes, reset cloud-init and reboot:
+
+```bash
+sudo cloud-init clean --logs --reboot
+```
+
+Once the node is connected, install the dependencies and set up the services:
+
+```bash
 make install
 make setup-services
 ```
 
-| Command               | What it does                                                            |
-| --------------------- | ----------------------------------------------------------------------- |
-| `make network`        | Checks the internet connection and applies the network config if needed |
-| `make install`        | Installs all dependencies (Podman, podman-compose, Neovim, curl, git)   |
-| `make setup-services` | Enables rootless Podman services and starts Glances                     |
-
 > [!TIP]
-> Run `make` without arguments to list all available commands, or `make ip`
-> to show the node's network interfaces and IP addresses.
+> Run `make` without arguments to list all available commands.
 
 Repeat this for all nodes (`pi1` to `pi5`).
 
@@ -251,8 +258,7 @@ Repeat this for all nodes (`pi1` to `pi5`).
 Your cluster is now up and running.
 
 To learn more about the software running on the nodes, see the
-**[Software Overview](docs/software.md)**. For all other guides, check out the
-**[Documentation Overview](docs/overview.md)**.
+**[Software Overview](docs/software.md)**. For all other guides, check out the **[documentation](docs/)**.
 
 ## License
 
