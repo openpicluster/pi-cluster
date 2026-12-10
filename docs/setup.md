@@ -157,7 +157,7 @@ This will:
 > instructions from the output. Otherwise you won't be able to reach the nodes
 > from your computer.
 >
-> For more details, see the **[Connecting from Your Computer](network.md#connecting-from-your-computer)**..
+> For more details, see the **[Connecting from Your Computer](network.md#connecting-from-your-computer)**.
 
 ### 7. Copy the cloud-init files to the SSD
 
