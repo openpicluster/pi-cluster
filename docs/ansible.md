@@ -1,6 +1,6 @@
 # Using Ansible with the Pi Cluster
 
-This document describes how to manage the OpenPi Cluster with Ansible, running commands and playbooks on all five Pis in parallel from your workstation.
+This document describes how to manage the Open Pi Cluster with Ansible, running commands and playbooks on all five Pis in parallel from your workstation.
 
 ## Prerequisites
 
