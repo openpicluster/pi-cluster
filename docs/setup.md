@@ -152,12 +152,10 @@ This will:
 > files are generated, and `ssh/config` is overwritten. If you've made changes
 > there, back them up first. Your SSH key in `ssh/` is kept and reused.
 
-> [!IMPORTANT]
-> If you want to connect to the cluster from your own computer, follow both
-> instructions from the output. Otherwise you won't be able to reach the nodes
-> from your computer.
->
-> For more details, see the **[Connecting from Your Computer](network.md#connecting-from-your-computer)**.
+At the end, the command prints the network settings for your computer and the
+location of the generated SSH config. You only need them if you want to connect
+to the cluster from your own computer. For details, see
+**[Connecting from Your Computer](network.md#connecting-from-your-computer)**.
 
 ### 7. Copy the cloud-init files to the SSD
 
