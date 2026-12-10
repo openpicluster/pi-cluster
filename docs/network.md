@@ -16,7 +16,8 @@ Since there is no DHCP server, your computer needs a static IP address in the cl
 
 1. Connect your computer to the PoE switch via Ethernet.
 
-2. Apply the host network settings printed when running `make generate`:
+2. On your computer, apply the host network settings printed when running
+   `make generate`:
 
    ```text
    Host network settings to connect to the Pi cluster:
@@ -24,9 +25,13 @@ Since there is no DHCP server, your computer needs a static IP address in the cl
        IP Address:     10.77.0.254
        Subnet Mask:    255.255.255.0
        Router:         Leave blank
+
+   SSH config saved to <repo>/ssh/config. Copy its contents into ~/.ssh/config to connect to your Pis.
    ```
 
-   Configure your Ethernet adapter manually with the recommended network settings. The address is the last usable one in the subnet, so it won't conflict with the nodes. Make sure it is unused first.
+   Open your computer's network settings and configure the Ethernet connection
+   to the switch manually with these values. The address is the last usable one
+   in the subnet, so it won't conflict with the nodes. Make sure it is unused first.
 
 3. Copy the contents of the generated `ssh/config` into your `~/.ssh/config`.
 
