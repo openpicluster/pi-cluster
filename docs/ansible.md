@@ -18,8 +18,8 @@ This document describes how to manage the Open Pi Cluster with Ansible, running 
    ansible --version
    ```
 
-2. **SSH access to the nodes.** Make sure `ssh pi1` works before you continue.
-   See [Connecting from Your Computer](network.md#connecting-from-your-computer)
+2. **SSH access to the nodes.** Make sure `ssh pi1` works from your computer
+   before you continue. See [Connecting from Your Computer](network.md#connecting-from-your-computer)
    for how to set this up.
 
 ## Configuration
