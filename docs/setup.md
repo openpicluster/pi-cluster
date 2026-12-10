@@ -152,26 +152,12 @@ This will:
 > files are generated, and `ssh/config` is overwritten. If you've made changes
 > there, back them up first. Your SSH key in `ssh/` is kept and reused.
 
-At the end, the command prints something like this:
-
-```text
-Host network settings to connect to the PI cluster:
-    Configure IPv4: Manually
-    IP Address:     10.77.0.254
-    Subnet Mask:    255.255.255.0
-    Router:         Leave blank
-Check that the recommended IP address is unused before applying it.
-
-SSH config saved to <repo>/ssh/config. Copy its contents into ~/.ssh/config to connect to your Pis.
-```
-
 > [!IMPORTANT]
-> Follow both instructions from the output. Otherwise you won't be able to
-> connect to the cluster:
+> If you want to connect to the cluster from your own computer, follow both
+> instructions from the output. Otherwise you won't be able to reach the nodes
+> from your computer.
 >
-> 1. Configure your computer's Ethernet connection with the printed network
->    settings.
-> 2. Copy the contents of `ssh/config` into your `~/.ssh/config`.
+> For more details, see the **[Connecting from Your Computer](network.md#connecting-from-your-computer)**..
 
 ### 7. Copy the cloud-init files to the SSD
 
@@ -200,46 +186,41 @@ Use the following table to check which files and OS belong to which node:
 
 1. Insert each SSD into the node it was prepared for (e.g. the `pi1` SSD into the first node).
 2. Connect each node to the PoE+ switch with an Ethernet cable.
-3. Connect your computer to the switch as well.
+3. Connect a monitor to `pi1` (the desktop node) with a micro-HDMI to HDMI cable,
+   and plug in a keyboard and mouse.
 
-On first boot, cloud-init sets up each node. This can take a few minutes.
+On first boot, cloud-init sets up each node. This takes about 5 minutes.
 
 > [!NOTE]
 > Don't unplug the nodes during the first boot. If cloud-init is interrupted,
 > the node may not be configured correctly.
 
-Wait until cloud-init reports that its final stage has finished:
+Once the desktop of `pi1` appears, open a terminal and check the status of
+cloud-init:
 
-```text
-Completed socket interaction for boot stage final
+```bash
+cloud-init status --long
 ```
 
+As long as the setup is still running, it shows `status: running`. When it is
+done, it shows `status: done`.
+
+To wait until cloud-init has finished, add `--wait`:
+
+```bash
+cloud-init status --wait
+```
+
+The command returns as soon as the setup is done.
+
 > [!TIP]
-> If this takes too long for you, you can check the status of cloud-init yourself.
-> Connect to the node via SSH (e.g. `ssh pi1`) and run:
->
-> ```bash
-> cloud-init status --long
-> ```
->
-> As long as the setup is still running, it shows `status: running`. When it is
-> done, it shows `status: done`.
->
-> To wait until cloud-init has finished, add `--wait`:
->
-> ```bash
-> cloud-init status --wait
-> ```
->
-> The command returns as soon as the setup is done.
+> To check the other nodes, connect to them via SSH from `pi1`
+> (e.g. `ssh pi2`) and run the same commands.
 
 ### 9. Install dependencies
 
-Connect to each node via SSH, e.g.:
-
-```bash
-ssh pi1
-```
+All nodes are set up from the terminal on `pi1`. Start with `pi1` itself, then
+connect to the other nodes via SSH.
 
 A `Makefile` is already in the home directory of each node. Run the following
 commands there.
@@ -264,10 +245,22 @@ make install
 make setup-services
 ```
 
+Then set up the other nodes the same way from the terminal on `pi1`. For
+example, for `pi2`:
+
+```bash
+ssh pi2
+make ip
+make install
+make setup-services
+exit
+```
+
+Repeat this for all remaining nodes (`pi3` to `pi5`) with their IP addresses
+from `cluster-config.json`.
+
 > [!TIP]
 > Run `make` without arguments to list all available commands.
-
-Repeat this for all nodes (`pi1` to `pi5`).
 
 ## You're all set
 
