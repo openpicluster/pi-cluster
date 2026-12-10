@@ -178,10 +178,6 @@ Use the following table to check which files and OS belong to which node:
 | `pi4` | Raspberry Pi OS Lite (64-bit)    | `out/pi4/`    |
 | `pi5` | Raspberry Pi OS Lite (64-bit)    | `out/pi5/`    |
 
-> [!NOTE]
-> Repeat steps 5 and 7 for each node, one SSD at a time, until all five SSDs
-> are prepared.
-
 ### 8. Boot the nodes
 
 1. Insert each SSD into the node it was prepared for (e.g. the `pi1` SSD into the first node).
