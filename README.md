@@ -1,6 +1,8 @@
-![OpenPi Cluster](logo.svg)
+![Open Pi Cluster](logo.svg)
 
-OpenPi Cluster is a small computing cluster built from five Raspberry Pi 5 boards, connected through a single PoE switch and housed in a compact enclosure. The idea behind it is simple: anyone should be able to learn distributed systems hands-on, on hardware they can actually touch.
+## Small nodes, big ideas
+
+Open Pi Cluster is a small computing cluster built from five Raspberry Pi 5 boards, connected through a single PoE switch and housed in a compact enclosure. The idea behind it is simple: anyone should be able to learn distributed systems hands-on, on hardware they can actually touch.
 
 ## Setup
 
