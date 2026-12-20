@@ -20,9 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Configure Markdown lint rules
-        run: |
-          printf '%s\n' '{"MD013": false, "MD041": false}' > .markdownlint.json
       - uses: DavidAnson/markdownlint-cli2-action@main
         with:
           globs: '**/*.md'
